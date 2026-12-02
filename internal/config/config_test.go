@@ -38,7 +38,7 @@ output:
 	assert.Equal(t, "info", cfg.Log.Level)
 	assert.Equal(t, "json", cfg.Log.Format)
 	assert.Equal(t, "GEMINI_API_KEY", cfg.LLM.APIKeyEnv)
-	// Vertex AI is the BAA-eligible default backend; location defaults too.
+	// Vertex AI is the default Gemini backend; location defaults too.
 	assert.Equal(t, BackendVertex, cfg.LLM.Backend)
 	assert.Equal(t, "us-central1", cfg.LLM.Location)
 }
@@ -96,7 +96,7 @@ func TestValidate_Backend(t *testing.T) {
 		c.LLM.Project, c.LLM.Location = "", ""
 		err := c.Validate()
 		require.Error(t, err)
-		require.Contains(t, err.Error(), "BAA")
+		require.Contains(t, err.Error(), "opt in")
 	})
 
 	t.Run("gemini-api with config opt-in is allowed", func(t *testing.T) {
@@ -149,7 +149,7 @@ func TestValidate_ExternalProviders(t *testing.T) {
 		err := c.Validate()
 		require.Error(t, err)
 		require.Contains(t, err.Error(), "external")
-		require.Contains(t, err.Error(), "BAA")
+		require.Contains(t, err.Error(), "opt in")
 	})
 
 	t.Run("anthropic as primary without opt-in fails closed", func(t *testing.T) {
@@ -229,7 +229,7 @@ func TestValidate_ExternalProviders(t *testing.T) {
 }
 
 // TestValidate_Ollama covers the local/self-hosted ollama provider, which is
-// EXEMPT from the external-disclosure (BAA) gate: it must be selectable as
+// EXEMPT from the external-disclosure gate: it must be selectable as
 // primary and as a fallback WITHOUT allow_external.
 func TestValidate_Ollama(t *testing.T) {
 	base := func() Config {

@@ -3,7 +3,7 @@
 // Logging LogEntry JSON object, maps it to a domain.LogEvent, and streams the
 // events on a channel until the context is cancelled or Close is called.
 //
-// HIPAA: raw message payloads (which may carry PHI) are never logged. Only
+// PII: raw message payloads (which may carry sensitive data) are never logged. Only
 // message IDs and counts appear in diagnostics.
 package pubsub
 

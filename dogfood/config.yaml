@@ -22,7 +22,7 @@ sources:
 #     provider: ollama
 #     model: llama3.1
 #     host: http://localhost:11434
-#   gemini via Vertex AI (BAA-eligible default; needs GCP project + ADC):
+#   gemini via Vertex AI (needs GCP project + ADC):
 #     provider: gemini
 #     model: gemini-2.5-flash
 #     backend: vertex

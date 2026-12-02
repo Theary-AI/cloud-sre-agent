@@ -116,7 +116,7 @@ func TestSanitize_PII(t *testing.T) {
 	}
 }
 
-func TestSanitize_PHIIdentifiers(t *testing.T) {
+func TestSanitize_SensitiveIdentifiers(t *testing.T) {
 	z := New()
 
 	cases := []struct {
@@ -150,10 +150,10 @@ func TestSanitize_PHIIdentifiers(t *testing.T) {
 	}
 }
 
-func TestSanitize_PHIFalsePositiveGuards(t *testing.T) {
+func TestSanitize_SensitiveIdFalsePositiveGuards(t *testing.T) {
 	z := New()
 
-	// Benign content that resembles, but is not, a PHI identifier or date must
+	// Benign content that resembles, but is not, a sensitive identifier or date must
 	// pass through unchanged. (Over-redaction is acceptable; these are cases the
 	// patterns are deliberately scoped to avoid.)
 	cases := []string{

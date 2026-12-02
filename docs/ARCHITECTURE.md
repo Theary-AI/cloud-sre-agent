@@ -7,7 +7,7 @@ behind one of those ports. The result is that the pipeline, detector, and
 domain types know nothing about Gemini, Pub/Sub, or GitHub.
 
 See also: [CONFIGURATION.md](CONFIGURATION.md), [DEPLOYMENT.md](DEPLOYMENT.md),
-[HIPAA.md](HIPAA.md), and the project [README](../README.md).
+[DATA_HANDLING.md](DATA_HANDLING.md), and the project [README](../README.md).
 
 ## Data flow
 
@@ -105,13 +105,13 @@ and attaches it to the request via `Request.WithSchema(schema, "<name>")`. The
 provider returns structured output that `Response.Decode` unmarshals into the
 domain type.
 
-### Prompt construction (HIPAA-relevant)
+### Prompt construction (PII-relevant)
 
-`incidentPrompt` renders only the detector's synthetic, PHI-free fields —
+`incidentPrompt` renders only the detector's synthetic, PII-minimized fields —
 pattern, severity score, summary, affected-service identifiers, and an aggregate
 severity breakdown of sample events. Raw sample-event message bodies are
 **never** included. Every system and user message is also run through the
-sanitizer before it is sent. This is a hard gate; details in [HIPAA.md](HIPAA.md).
+sanitizer before it is sent. This is a hard gate; details in [DATA_HANDLING.md](DATA_HANDLING.md).
 
 ## The router
 

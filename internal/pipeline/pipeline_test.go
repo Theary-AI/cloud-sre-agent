@@ -130,11 +130,11 @@ func TestProcess_OmitsRawSampleEventBodies(t *testing.T) {
 	require.NoError(t, err)
 
 	// The sample event carried a raw message ("db timeout for user@example.com").
-	// The prompt must NOT include that body at all — only synthetic, PHI-free
+	// The prompt must NOT include that body at all — only synthetic, PII-minimized
 	// fields plus an aggregate severity breakdown reach the model.
 	for _, c := range prov.calls {
 		userPrompt := c.Messages[1].Content
-		require.NotContains(t, userPrompt, "user@example.com", "PHI-bearing message leaked")
+		require.NotContains(t, userPrompt, "user@example.com", "PII-bearing message leaked")
 		require.NotContains(t, userPrompt, "db timeout", "raw message body leaked")
 		// The aggregate breakdown is present instead.
 		require.Contains(t, userPrompt, "Sample events: 1")

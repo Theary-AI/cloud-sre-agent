@@ -31,7 +31,7 @@ IMAGE="${REGION}-docker.pkg.dev/${PROJECT_ID}/${AR_REPO}/${WORKER_POOL_NAME}:${I
 
 # LLM / Vertex wiring. The agent reads SRE_-prefixed env vars as config overrides
 # (double underscore => nested key: SRE_LLM__PROJECT -> llm.project). We force the
-# BAA-eligible Vertex backend and point it at this project/region.
+# Vertex backend and point it at this project/region.
 LLM_LOCATION="${LLM_LOCATION:-${REGION}}"
 
 echo "Project:      ${PROJECT_ID}"

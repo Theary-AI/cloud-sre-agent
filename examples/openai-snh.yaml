@@ -1,0 +1,36 @@
+# SNH AI alpha: OpenAI-first, external disclosure opted in, local delivery.
+# Requires OPENAI_API_KEY. Draft GitHub delivery is optional (uncomment target).
+#
+# See docs/DATA_HANDLING.md — PII controls + allow_external; not a HIPAA claim.
+
+sources:
+  - type: file
+    path: ./testdata/sample.log
+
+llm:
+  provider: openai
+  model: gpt-5.4
+  allow_external: true
+  # fallbacks:
+  #   - kind: openai
+  #     model: gpt-6
+
+output:
+  dir: ./out
+
+target: local
+
+# target: github
+# github:
+#   owner: Theary-AI
+#   repo: api-monorepo
+#   base_branch: main
+
+validator: none
+
+log:
+  level: info
+  format: json
+
+tracing:
+  exporter: none

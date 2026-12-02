@@ -2,7 +2,7 @@
 //
 // The pipeline is wired entirely through ports: an llm.Provider for the three
 // LLM stages, a security.Sanitizer applied to every prompt input before it
-// leaves the process (a hard HIPAA gate), a CodeValidator gating the generated
+// leaves the process (a hard PII gate), a CodeValidator gating the generated
 // patch before delivery (NoopValidator by default), and an scm.PRTarget that
 // delivers the resulting change. A flow id is propagated through ctx via obs so
 // every stage's logs and spans correlate to one incident's journey.
@@ -272,11 +272,11 @@ func (p *Pipeline) remediate(ctx context.Context, inc domain.Incident, analysis 
 }
 
 // incidentPrompt renders the incident into a prompt body using only the
-// detector's synthetic, PHI-free fields (Pattern, Summary, severity score) plus
+// detector's synthetic, PII-minimized fields (Pattern, Summary, severity score) plus
 // derived counts and affected-service identifiers. Raw sample-event message and
 // source bodies are deliberately NOT included: they are operator log text that
-// may carry PHI, and the synthetic Pattern/Summary already convey what the model
-// needs. This is a hard HIPAA gate (the outer Sanitize call is a second line of
+// may carry PII, and the synthetic Pattern/Summary already convey what the model
+// needs. This is a hard PII gate (the outer Sanitize call is a second line of
 // defense, not the primary one).
 func (p *Pipeline) incidentPrompt(inc domain.Incident) string {
 	var b strings.Builder
@@ -294,7 +294,7 @@ func (p *Pipeline) incidentPrompt(inc domain.Incident) string {
 	return b.String()
 }
 
-// severityBreakdown summarizes a set of events as a compact, PHI-free count per
+// severityBreakdown summarizes a set of events as a compact, PII-minimized count per
 // severity label, e.g. "error: 3, warning: 1". Severities are reported in
 // descending urgency.
 func severityBreakdown(events []domain.LogEvent) string {

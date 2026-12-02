@@ -4,7 +4,7 @@
 // the sources are exhausted or the context is cancelled. There is no DI
 // framework: every dependency is constructed explicitly here.
 //
-// Run builds from already-validated config (config.Validate enforces the BAA,
+// Run builds from already-validated config (config.Validate enforces the disclosure,
 // external-disclosure, and value gates before Run is called); the builders in
 // this package only translate validated config into live adapters and never
 // re-validate. API keys are read from the environment at wire time and never
@@ -58,7 +58,7 @@ func Run(ctx context.Context, cfg config.Config, log *slog.Logger) error {
 		ctx = context.Background()
 	}
 
-	// LLM provider. Vertex AI (BAA-eligible) is the default; the consumer Gemini
+	// LLM provider. Vertex AI needs no external opt-in; the consumer Gemini
 	// Developer API is gated behind an explicit opt-in in config.Validate.
 	provider, err := BuildProvider(ctx, cfg.LLM)
 	if err != nil {
@@ -72,7 +72,7 @@ func Run(ctx context.Context, cfg config.Config, log *slog.Logger) error {
 	}
 
 	// Sanitizer is the prompt-input scrubber and also the last line of defense
-	// for any error string we log (errors may echo log content / PHI).
+	// for any error string we log (errors may echo log content / PII).
 	sanitizer := security.New()
 
 	// Code validator gating the generated patch before delivery.
@@ -119,7 +119,7 @@ func Run(ctx context.Context, cfg config.Config, log *slog.Logger) error {
 // BuildProvider constructs the configured LLM provider chain — primary first,
 // then each fallback — and wraps it in a router that tries them in order. The
 // router satisfies llm.Provider, so the pipeline is unaware of the chain.
-// config.Validate has already enforced the BAA and external-disclosure gates,
+// config.Validate has already enforced the disclosure and external-LLM gates,
 // so reaching the gemini-api / openai / anthropic branches means the operator
 // opted in explicitly. API keys are read from the environment here and never
 // logged.
@@ -365,7 +365,7 @@ func sourcesErr(sources []ingest.LogSource) error {
 // handleIncident runs one incident through the pipeline, logging the outcome.
 // A non-actionable incident is a benign skip, not an error. A failure is logged
 // with its error type and a sanitized error string, never the raw error (which
-// may have wrapped log content / PHI).
+// may have wrapped log content / PII).
 func handleIncident(ctx context.Context, pipe *pipeline.Pipeline, inc domain.Incident, sanitizer *security.Sanitizer, log *slog.Logger) {
 	res, err := pipe.Process(ctx, inc)
 	switch {

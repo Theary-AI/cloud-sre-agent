@@ -1,6 +1,6 @@
 # Cloud SRE Agent — Gemini via Vertex AI + GitHub delivery.
 #
-# The HIPAA-covered production default: Gemini through Vertex AI (BAA-eligible),
+# Gemini through Vertex AI (optional Google path; not the SNH AI OpenAI-first default),
 # with remediations delivered as real GitHub pull requests.
 #
 # Requires:
@@ -13,9 +13,9 @@ sources:
   - type: file
     path: ./testdata/sample.log
 
-# Primary provider: Gemini on the Vertex AI backend (the only BAA-eligible
+# Primary provider: Gemini on the Vertex AI backend (
 # Google backend). Vertex requires project + location. No allow_external needed —
-# Vertex is HIPAA-covered, not an external third party.
+# Vertex is Google-hosted, not an OpenAI/Anthropic external opt-in.
 llm:
   provider: gemini
   model: gemini-2.5-flash

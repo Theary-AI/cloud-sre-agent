@@ -81,17 +81,17 @@ const (
 // host is left empty.
 const DefaultOllamaHost = "http://localhost:11434"
 
-// LLM backend identifiers (gemini kind only). Vertex AI is the only BAA-eligible
-// Google backend and is the default; the consumer Gemini Developer API is not
-// covered by Google's BAA and is gated behind an explicit opt-in.
+// LLM backend identifiers (gemini kind only). Vertex AI is the default Google
+// backend; the consumer Gemini Developer API is gated behind an explicit opt-in
+// (allow_non_baa / SRE_ALLOW_NON_BAA — historical names, not a BAA claim).
 const (
 	BackendVertex    = "vertex"
 	BackendGeminiAPI = "gemini-api"
 )
 
-// AllowNonBAAEnv is the env var that, when set to "1", opts in to the non-BAA
+// AllowNonBAAEnv is the env var that, when set to "1", opts in to the consumer
 // Gemini Developer API alongside (or instead of) the config bool. Either
-// suffices.
+// suffices. Name is historical (not a BAA claim).
 const AllowNonBAAEnv = "SRE_ALLOW_NON_BAA"
 
 // AllowExternalLLMEnv is the env var that, when set to "1", opts in to the
@@ -113,8 +113,8 @@ type ProviderConfig struct {
 
 	// --- gemini-kind fields ---
 
-	// Backend selects the Google backend: "vertex" (default, BAA-eligible) or
-	// "gemini-api" (consumer Developer API, NOT covered by Google's BAA).
+	// Backend selects the Google backend: "vertex" (default) or
+	// "gemini-api" (consumer Developer API; gated).
 	Backend string `koanf:"backend"`
 	// Project is the GCP project ID (required for the vertex backend).
 	Project string `koanf:"project"`
@@ -124,8 +124,8 @@ type ProviderConfig struct {
 	// itself is never written to the config file. Used by the gemini-api backend.
 	APIKeyEnv string `koanf:"api_key_env"`
 	// AllowNonBAA must be true (or the SRE_ALLOW_NON_BAA=1 env var set) to permit
-	// the non-BAA gemini-api backend. It is an explicit, auditable acknowledgement
-	// that the consumer API is not HIPAA-covered.
+	// the consumer gemini-api backend. Explicit, auditable opt-in. Field/env names
+	// are historical (not a BAA claim).
 	AllowNonBAA bool `koanf:"allow_non_baa"`
 
 	// --- openai / anthropic fields ---
@@ -156,16 +156,16 @@ type LLMConfig struct {
 	// APIKeyEnv names the environment variable holding the API key, so the key
 	// itself is never written to the config file. Used by the gemini-api backend.
 	APIKeyEnv string `koanf:"api_key_env"`
-	// Backend selects the Google backend: "vertex" (default, BAA-eligible) or
-	// "gemini-api" (consumer Developer API, NOT covered by Google's BAA).
+	// Backend selects the Google backend: "vertex" (default) or
+	// "gemini-api" (consumer Developer API; gated).
 	Backend string `koanf:"backend"`
 	// Project is the GCP project ID (required for the vertex backend).
 	Project string `koanf:"project"`
 	// Location is the GCP region, e.g. "us-central1" (required for vertex).
 	Location string `koanf:"location"`
 	// AllowNonBAA must be true (or the SRE_ALLOW_NON_BAA=1 env var set) to permit
-	// the non-BAA gemini-api backend. It exists purely as an explicit, auditable
-	// acknowledgement that the consumer API is not HIPAA-covered.
+	// the consumer gemini-api backend. Explicit, auditable opt-in. Names are
+	// historical (not a BAA claim).
 	AllowNonBAA bool `koanf:"allow_non_baa"`
 	// BaseURL optionally overrides the primary provider API host when Provider is
 	// openai/anthropic. Ignored for gemini.
@@ -180,8 +180,9 @@ type LLMConfig struct {
 
 	// AllowExternal must be true (or SRE_ALLOW_EXTERNAL_LLM=1) to permit selecting
 	// an external third-party provider (openai/anthropic) as primary or fallback.
-	// It is an explicit, auditable acknowledgement that prompt content is
-	// disclosed to a third party not covered by a Google BAA.
+	// Auditable acknowledgement that sanitized prompt content (which may include
+	// log/PII data) may be disclosed to that vendor. SNH AI alpha uses OpenAI
+	// with this opted in.
 	AllowExternal bool `koanf:"allow_external"`
 }
 
@@ -279,8 +280,8 @@ func Default() Config {
 			Provider:  "gemini",
 			Model:     "gemini-2.5-flash",
 			APIKeyEnv: "GEMINI_API_KEY",
-			// Vertex AI is the BAA-eligible default. project/location must be set
-			// in config for it to start.
+			// Library default remains Vertex; SNH AI sample config.yaml is
+			// OpenAI-first. project/location must be set for Vertex to start.
 			Backend:  BackendVertex,
 			Location: "us-central1",
 		},
@@ -443,9 +444,9 @@ func (t TracingConfig) validate() error {
 	}
 }
 
-// AllowsNonBAA reports whether the non-BAA Gemini Developer API is explicitly
+// AllowsNonBAA reports whether the consumer Gemini Developer API is explicitly
 // opted in, either via the config bool or the SRE_ALLOW_NON_BAA=1 env var.
-// Either is sufficient.
+// Either is sufficient. Name is historical.
 func (l LLMConfig) AllowsNonBAA() bool {
 	return l.AllowNonBAA || os.Getenv(AllowNonBAAEnv) == "1"
 }
@@ -459,7 +460,7 @@ func (l LLMConfig) AllowsExternal() bool {
 
 // validate enforces the LLM configuration: the primary and every fallback must
 // name a known kind, carry a model, satisfy their kind-specific requirements,
-// and clear the relevant gates (BAA for the gemini-api backend; the external
+// and clear the relevant gates (consumer-API opt-in for gemini-api; the external
 // opt-in for openai/anthropic).
 func (l LLMConfig) validate() error {
 	if l.Provider == "" {
@@ -481,9 +482,9 @@ func (l LLMConfig) validate() error {
 }
 
 // validateProvider validates a single provider entry by kind, enforcing the
-// HIPAA fail-closed posture: external third parties (openai/anthropic) are
+// fail-closed disclosure posture: external third parties (openai/anthropic) are
 // refused unless the external opt-in is set, and the gemini-api backend is
-// refused unless the non-BAA opt-in is set.
+// refused unless the consumer-API opt-in is set.
 func (l LLMConfig) validateProvider(where string, p ProviderConfig) error {
 	if p.Model == "" {
 		return fmt.Errorf("config: %s: model is required", where)
@@ -494,21 +495,20 @@ func (l LLMConfig) validateProvider(where string, p ProviderConfig) error {
 	case KindOllama:
 		// Ollama is local/self-hosted: prompt content stays on infrastructure
 		// the operator controls, so it is EXEMPT from the external-disclosure
-		// (BAA) gate. The model is already validated above; host defaults to
+		// gate. The model is already validated above; host defaults to
 		// DefaultOllamaHost when empty, so there is nothing further to check.
 		return nil
 	case KindStub:
 		// Stub is a NON-PRODUCTION, offline provider: it makes no network call
 		// and discloses nothing to any third party, so it is EXEMPT from the
-		// external-disclosure (BAA) gate. It needs no key or host; the model
+		// external-disclosure gate. It needs no key or host; the model
 		// field is already validated above and is otherwise ignored.
 		return nil
 	case KindOpenAI, KindAnthropic:
 		if !l.AllowsExternal() {
-			return fmt.Errorf("config: %s: provider %q is an external third-party service; prompt content "+
-				"(which may include log data) is disclosed to a provider NOT covered by Google's BAA. "+
-				"Opting in PRESUMES you have a signed BAA with the vendor AND zero-data-retention enabled "+
-				"on the account (the code cannot verify ZDR). "+
+			return fmt.Errorf("config: %s: provider %q is an external third-party LLM; sanitized prompt content "+
+				"(which may include log/PII data) may be disclosed to that vendor. "+
+				"Prefer zero-data-retention on the vendor account when available (the code cannot verify it). "+
 				"Set llm.allow_external: true or %s=1 to opt in explicitly, or use the %q provider via Vertex AI",
 				where, p.Kind, AllowExternalLLMEnv, KindGemini)
 		}
@@ -518,10 +518,9 @@ func (l LLMConfig) validateProvider(where string, p ProviderConfig) error {
 	}
 }
 
-// validateGeminiBackend enforces the HIPAA fail-closed posture on a gemini-kind
-// provider's backend: Vertex AI (BAA-eligible) requires project+location; the
-// consumer Gemini Developer API (not BAA-covered) is refused unless explicitly
-// opted in.
+// validateGeminiBackend enforces the fail-closed disclosure posture on a
+// gemini-kind provider's backend: Vertex AI requires project+location; the
+// consumer Gemini Developer API is refused unless explicitly opted in.
 func (l LLMConfig) validateGeminiBackend(where string, p ProviderConfig) error {
 	switch p.Backend {
 	case BackendVertex:
@@ -531,7 +530,7 @@ func (l LLMConfig) validateGeminiBackend(where string, p ProviderConfig) error {
 		return nil
 	case BackendGeminiAPI:
 		if !l.AllowsNonBAA() {
-			return fmt.Errorf("config: %s: backend %q is the consumer Gemini Developer API, which is NOT covered by Google's BAA; "+
+			return fmt.Errorf("config: %s: backend %q is the consumer Gemini Developer API (not Vertex); "+
 				"set llm.allow_non_baa: true or %s=1 to opt in explicitly, or use the %q backend",
 				where, BackendGeminiAPI, AllowNonBAAEnv, BackendVertex)
 		}

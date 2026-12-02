@@ -17,7 +17,7 @@
 // text). However, errors that originate inside the openai-go SDK and are
 // wrapped here (e.g. "openai: chat completion: ...") may embed request/response
 // snippets from the wire. Callers MUST sanitize adapter errors before logging
-// them under HIPAA, since prompt content can include log data.
+// them for PII safety, since prompt content can include log data.
 package openai
 
 import (

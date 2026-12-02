@@ -67,7 +67,7 @@ Mechanical checklist — each verifiable without judgment:
 
 ## Risk Flags
 
-- HIPAA surface: **YES** — logs may contain PHI. Mitigation: `internal/security` sanitizer is a hard, tested gate on every prompt input before it leaves the process to any LLM provider; no raw log payloads in traces/logs (redact in `obs`). Run `hipaa-review` before PR.
+- PII surface: **YES** — logs may contain PII (SNH is not under HIPAA/BAA). Mitigation: `internal/security` sanitizer is a hard, tested gate on every prompt input before it leaves the process to any LLM provider; no raw log payloads in traces/logs (redact in `obs`). Review data-handling before PR.
 - Migration required: No — clean rewrite, replace-in-place; no data migration.
 - Reversibility: **Medium** — Python removed from working tree but fully recoverable from git history (commit `d56eaa7` and prior). MVP is additive Go; revert = `git revert`/checkout.
 
@@ -81,5 +81,5 @@ Mechanical checklist — each verifiable without judgment:
 - Result (independently re-verified, not just self-reported): `go build`/`go vet`/`golangci-lint`(0 issues)/`go test` all green; 91% overall coverage; e2e smoke passes; binary + CLI work. ~2.7K src + 2.2K test LOC vs 124K+52K Python (~27x smaller).
 - What changed from the plan: planned 3 sequential PRs, executed as one branch (review/PR split still TODO). Deleted dead Python `examples/*.py` (referenced the removed package) beyond the planned teardown list.
 - Known gaps: `cmd/sre-agent` 0% unit coverage (thin wiring); real-LLM manual run unproven (needs Gemini/Vertex creds) — only mocked e2e verified.
-- Not yet committed (awaiting go-ahead). Pre-PR gates (code-review, simplify, hipaa-review) not yet run.
+- Not yet committed (awaiting go-ahead). Pre-PR gates (code-review, simplify, data-handling review) not yet run.
 - Lessons captured in tasks/lessons.md: no (no corrections this run)

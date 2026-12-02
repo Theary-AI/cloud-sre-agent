@@ -8,7 +8,7 @@
 // Ollama is LOCAL / self-hosted: the model runs on infrastructure the operator
 // controls (default http://localhost:11434), so prompt content is NOT disclosed
 // to an external third party. Unlike the OpenAI/Anthropic adapters it requires
-// no API key, and unlike them it is exempt from the external-disclosure (BAA)
+// no API key, and unlike them it is exempt from the external-disclosure
 // gate in config validation.
 //
 // Structured output is supported: when an llm.Request carries a JSON schema
@@ -18,7 +18,7 @@
 // llm.Response.Decode — parity with the gemini/openai/anthropic adapters. No
 // ollama/api types leak across the llm.Provider boundary.
 //
-// HIPAA: this adapter never logs prompt or response content. Errors it returns
+// PII: this adapter never logs prompt or response content. Errors it returns
 // are content-free, but errors wrapped from the underlying ollama/api client
 // may embed server response snippets; callers MUST sanitize adapter errors
 // before logging them.

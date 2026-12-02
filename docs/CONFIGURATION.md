@@ -5,7 +5,7 @@ applies `SRE_`-prefixed environment overrides, and validates the result before
 starting. This reference is derived directly from `internal/config`.
 
 See also: [ARCHITECTURE.md](ARCHITECTURE.md), [DEPLOYMENT.md](DEPLOYMENT.md),
-[HIPAA.md](HIPAA.md), and the [README](../README.md).
+[DATA_HANDLING.md](DATA_HANDLING.md), and the [README](../README.md).
 
 ## Loading order
 
@@ -40,7 +40,7 @@ logged:
 | `ANTHROPIC_API_KEY` | Anthropic key (anthropic provider). |
 | `GITHUB_TOKEN` | GitHub access token (github target). |
 | `GITLAB_TOKEN` | GitLab access token (gitlab target). |
-| `SRE_ALLOW_NON_BAA=1` | Opt in to the non-BAA Gemini Developer API (alternative to `llm.allow_non_baa`). |
+| `SRE_ALLOW_NON_BAA=1` | Opt in to the consumer Gemini Developer API (alternative to `llm.allow_non_baa`; historical name). |
 | `SRE_ALLOW_EXTERNAL_LLM=1` | Opt in to external providers openai/anthropic (alternative to `llm.allow_external`). |
 
 ## `sources` (required, at least one)
@@ -67,11 +67,11 @@ fallbacks) fail.
 |---|---|---|---|
 | `provider` | string | `gemini` | Primary kind: `gemini`, `openai`, `anthropic`, `ollama`, or `stub`. Required. |
 | `model` | string | `gemini-2.5-flash` | Model name. Required. |
-| `backend` | string | `vertex` | gemini only: `vertex` (BAA-eligible) or `gemini-api` (consumer Developer API). |
+| `backend` | string | `vertex` | gemini only: `vertex` (Vertex AI) or `gemini-api` (consumer Developer API). |
 | `project` | string | — | gemini/vertex: GCP project (required for vertex). |
 | `location` | string | `us-central1` | gemini/vertex: GCP region (required for vertex). |
 | `api_key_env` | string | `GEMINI_API_KEY` | gemini-api: env var holding the key. |
-| `allow_non_baa` | bool | `false` | Opt in to the non-BAA `gemini-api` backend. |
+| `allow_non_baa` | bool | `false` | Opt in to the consumer `gemini-api` backend (historical key name). |
 | `base_url` | string | — | openai/anthropic: override the API host. Ignored for gemini. |
 | `host` | string | `http://localhost:11434` | ollama: daemon base URL. Ignored for other kinds. |
 | `allow_external` | bool | `false` | Opt in to external providers (openai/anthropic) anywhere in the chain. |
@@ -88,7 +88,7 @@ fallbacks) fail.
 | `stub` | `model` (ignored); no key/host/network. | Exempt. NON-PRODUCTION. |
 
 Validation enforces: a known kind, a non-empty model, the kind-specific
-requirements above, and the BAA / external gates. The gates are fail-closed —
+requirements above, and the disclosure / external gates. The gates are fail-closed —
 selecting `gemini-api`, `openai`, or `anthropic` without the matching opt-in
 fails startup with an explanatory error.
 
@@ -164,10 +164,10 @@ Selects the OpenTelemetry span exporter.
 | `exporter` | string | `none` | `none` (record, don't export), `stdout` (write to the log writer), or `cloudtrace` (Google Cloud Trace). |
 | `project` | string | — | Required for the `cloudtrace` exporter. |
 
-HIPAA note: spans bypass the log redactor, so any span attribute the agent
+PII note: spans bypass the log redactor, so any span attribute the agent
 records must be sanitized first — raw log content, prompts, and error strings can
-carry PHI. (The agent records no PHI-bearing span attributes today.) See
-[HIPAA.md](HIPAA.md).
+carry PII. (The agent records no PII-bearing span attributes today.) See
+[DATA_HANDLING.md](DATA_HANDLING.md).
 
 ## Minimal offline config
 

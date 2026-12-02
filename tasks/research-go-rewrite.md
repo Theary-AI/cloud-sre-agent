@@ -130,7 +130,7 @@ Scored against this agent (a shared, always-on background log-consumer that gene
 | Long-running concurrency | Native strength | Weaker (asyncio + GIL) |
 | Deploy/ops | Single static binary, fast cold start | Heavier image, slower start |
 | Multi-cloud abstraction | Clean interfaces, no framework lock-in | Same pattern, achievable |
-| HIPAA/PII control | Explicit, compile-time typed boundaries | Mature libs, runtime-typed |
+| PII control | Explicit, compile-time typed boundaries | Mature libs, runtime-typed |
 
 ## Recommendation
 
@@ -161,7 +161,7 @@ Scored against this agent (a shared, always-on background log-consumer that gene
 - Is the ML-heavy pattern detection (clustering/embeddings/time-series anomaly) actually used today, or is the `pattern_detector/` threshold logic enough? Determines whether the Python sidecar is needed at all. _Owner: Aviv._
 - Is the pipeline truly multi-agent (worth ADK Go) or a fixed 3-step chain (plain functions)? Determines harness adoption. _Owner: Aviv._
 - Which LLM providers must ship in v1 vs later? (Gemini is certain; OpenAI/Anthropic/Ollama optional.) _Owner: Aviv._
-- HIPAA: confirm no PHI flows through prompts/logs; the `security/` sanitizer becomes a hard, tested boundary in the rewrite. _Owner: Aviv._
+- PII: confirm no sensitive log content flows through prompts/logs; the `security/` sanitizer becomes a hard, tested boundary in the rewrite. _Owner: Aviv._
 
 ## If We Proceed
 

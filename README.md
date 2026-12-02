@@ -6,9 +6,10 @@ remediation pipeline backed by a large language model. The output is a concrete
 code patch, delivered either as a local file, a GitHub pull request, or a GitLab
 merge request.
 
-The agent is built for a HIPAA-sensitive environment: prompt input is sanitized
-before it leaves the process, and the choice of LLM provider is fail-closed
-behind explicit, auditable gates (see [HIPAA posture](docs/HIPAA.md)).
+SNH AI keeps **PII controls** on by default (not a HIPAA/BAA claim): prompt
+input is sanitized before it leaves the process, and the choice of LLM provider
+is fail-closed behind explicit, auditable opt-ins (see
+[data-handling posture](docs/DATA_HANDLING.md)). Alpha default is **OpenAI**.
 
 ## What it does
 
@@ -118,17 +119,17 @@ Full field reference: [docs/CONFIGURATION.md](docs/CONFIGURATION.md).
 The primary provider plus an ordered fallback chain is selected in config; the
 router tries each in turn and returns the first success.
 
-| Kind | Backend / notes | HIPAA gate |
+| Kind | Backend / notes | Disclosure gate |
 |---|---|---|
-| `gemini` | Default. `backend: vertex` (Vertex AI, BAA-eligible) or `gemini-api` (consumer Developer API). | Vertex is the covered default. The `gemini-api` backend is refused unless `allow_non_baa` / `SRE_ALLOW_NON_BAA=1`. |
-| `openai` | OpenAI; key from `OPENAI_API_KEY`. | External third party — refused unless `allow_external` / `SRE_ALLOW_EXTERNAL_LLM=1`. |
-| `anthropic` | Anthropic; key from `ANTHROPIC_API_KEY`. | External third party — same `allow_external` gate. |
+| `openai` | SNH AI alpha default; key from `OPENAI_API_KEY`. | External — refused unless `allow_external` / `SRE_ALLOW_EXTERNAL_LLM=1`. |
+| `anthropic` | Anthropic; key from `ANTHROPIC_API_KEY`. | Same `allow_external` gate. |
+| `gemini` | `backend: vertex` (Vertex AI) or `gemini-api` (consumer Developer API). | `gemini-api` refused unless `allow_non_baa` / `SRE_ALLOW_NON_BAA=1` (historical key name). |
 | `ollama` | Local / self-hosted model server; no API key. | Exempt from the external gate (content stays on infrastructure you control). |
 | `stub` | NON-PRODUCTION, offline; no key, host, or network call. | Exempt — discloses nothing. |
 
 The `allow_external` gate is fail-closed: selecting `openai` or `anthropic` as
 primary **or** fallback is rejected at startup unless you explicitly opt in. See
-[docs/HIPAA.md](docs/HIPAA.md).
+[docs/DATA_HANDLING.md](docs/DATA_HANDLING.md).
 
 ## Delivery targets
 
@@ -146,16 +147,16 @@ consume loop. `infra/gcloud_setup.sh` provisions the sink, topic, subscription,
 service account, and Artifact Registry repo; `deploy.sh` builds, pushes, and
 deploys the worker pool. Full walkthrough: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
-## HIPAA posture
+## Data-handling posture (PII)
 
 - **Sanitizer gate**: every prompt input is run through the sanitizer before it
   leaves the process; the incident prompt deliberately omits raw log bodies and
-  forwards only synthetic, PHI-free fields.
-- **BAA gates** (fail-closed): Gemini via Vertex AI is the covered default; the
-  consumer Gemini API and the external providers (OpenAI, Anthropic) are refused
-  at startup unless explicitly opted in.
+  forwards only synthetic, PII-minimized fields.
+- **Disclosure gates** (fail-closed): OpenAI/Anthropic require `allow_external`;
+  the consumer Gemini API requires `allow_non_baa` (historical name). SNH AI is
+  not claiming HIPAA/BAA coverage.
 
-Details and the host-trust caveat for `ollama`: [docs/HIPAA.md](docs/HIPAA.md).
+Details and the host-trust caveat for `ollama`: [docs/DATA_HANDLING.md](docs/DATA_HANDLING.md).
 
 ## Status
 
@@ -168,7 +169,7 @@ Built (phases #17–#22):
 - Ingest adapters: `file`, `pubsub`.
 - Delivery adapters: `local`, `github`, `gitlab`.
 - Code validator: `none` (no-op) and `local` (Go toolchain).
-- Detector, pipeline, typed config with HIPAA gates, observability
+- Detector, pipeline, typed config with PII / disclosure gates, observability
   (slog + OpenTelemetry, Cloud Trace exporter), `cmd/sre-agent` wiring.
 - GCP worker-pool deploy (`deploy.sh`, `infra/gcloud_setup.sh`,
   `infra/terraform/`).
@@ -186,7 +187,7 @@ Deferred:
   detector, router, runtime, package map.
 - [docs/CONFIGURATION.md](docs/CONFIGURATION.md) — full `config.yaml` reference.
 - [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) — Cloud Run worker-pool deploy.
-- [docs/HIPAA.md](docs/HIPAA.md) — sanitizer and BAA gates, host-trust caveat.
+- [docs/DATA_HANDLING.md](docs/DATA_HANDLING.md) — sanitizer and disclosure gates, host-trust caveat.
 
 ## License
 

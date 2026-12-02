@@ -53,7 +53,7 @@ echo
 
 # --- 0. Enable required APIs --------------------------------------------------
 # logging + pubsub for the ingest path; aiplatform for Vertex AI (Gemini under
-# Google's BAA); artifactregistry + run for the image and worker pool deploy;
+# Vertex AI); artifactregistry + run for the image and worker pool deploy;
 # cloudtrace for the agent's OpenTelemetry export.
 echo "Enabling required APIs..."
 gcloud services enable \
@@ -121,7 +121,7 @@ fi
 #   pubsub.subscriber  — pull error logs from the subscription
 #   logging.logWriter  — emit the agent's own structured logs
 #   cloudtrace.agent   — export OpenTelemetry traces
-#   aiplatform.user    — call Vertex AI (Gemini) under Google's BAA
+#   aiplatform.user    — call Vertex AI (Gemini)
 echo "Granting least-privilege roles to ${AGENT_SA_EMAIL}..."
 for ROLE in \
   roles/pubsub.subscriber \

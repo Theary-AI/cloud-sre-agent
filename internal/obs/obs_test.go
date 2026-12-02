@@ -45,7 +45,7 @@ func TestSetup_RedactsSensitiveFields(t *testing.T) {
 	out := buf.String()
 	assert.Contains(t, out, RedactedPlaceholder)
 	assert.NotContains(t, out, "123-45-6789")
-	// error and source can echo raw content / PHI, so their values are masked.
+	// error and source can echo raw content / PII, so their values are masked.
 	assert.NotContains(t, out, "patient-jane-doe")
 	assert.Contains(t, out, "us-central1") // non-sensitive field preserved
 }

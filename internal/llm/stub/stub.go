@@ -1,6 +1,6 @@
 // Package stub implements a NON-PRODUCTION, offline llm.Provider for local
 // development, dogfooding, and CI. It makes NO network calls and contacts no
-// external service, so it is exempt from the external-disclosure (BAA) gate in
+// external service, so it is exempt from the external-disclosure gate in
 // config validation.
 //
 // Generate returns a DETERMINISTIC, schema-VALID response. When the request

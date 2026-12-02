@@ -6,7 +6,7 @@
 #
 # Wire a Cloud Logging sink to a Pub/Sub topic, then point the source at that
 # topic's PULL subscription. Authentication uses ambient GCP credentials (ADC).
-# HIPAA: raw message payloads are never logged — only message IDs and counts.
+# PII: raw message payloads are never logged — only message IDs and counts.
 #
 # Requires:
 #   - Ambient GCP credentials (ADC) with: Pub/Sub subscriber on the subscription,
@@ -38,9 +38,9 @@ log:
   format: json
 
 # Export spans to Google Cloud Trace. The cloudtrace exporter requires project.
-# HIPAA: spans bypass the log redactor, so any span attribute the agent records
+# PII: spans bypass the log redactor, so any span attribute the agent records
 # must be sanitized first — raw log content, prompts, and error strings can carry
-# PHI. The agent records no PHI-bearing span attributes today.
+# PII. The agent records no PII-bearing span attributes today.
 tracing:
   exporter: cloudtrace
   project: my-gcp-project

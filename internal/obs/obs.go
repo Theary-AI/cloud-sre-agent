@@ -117,8 +117,8 @@ func Setup(opts Options) Providers {
 		tp = sdktrace.NewTracerProvider()
 	}
 	otel.SetTracerProvider(tp)
-	// HIPAA: span attributes must be sanitized before being recorded — raw log
-	// content, prompts, and error strings can carry PHI. The slog handler above
+	// PII: span attributes must be sanitized before being recorded — raw log
+	// content, prompts, and error strings can carry PII. The slog handler above
 	// redacts sensitive keys, but spans bypass it, so any attribute added here
 	// (or in pipeline stages) must run through security.Sanitizer first.
 	tracer := tp.Tracer("github.com/avivl/cloud-sre-agent")

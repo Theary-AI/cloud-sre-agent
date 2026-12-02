@@ -7,7 +7,7 @@ const RedactedPlaceholder = "[REDACTED]"
 
 // sensitiveKeys are log attribute keys whose values must never appear in
 // structured output. Raw log payloads, prompts, and credentials live here so
-// PHI/secrets do not leak into logs or traces.
+// PII/secrets do not leak into logs or traces.
 var sensitiveKeys = map[string]struct{}{
 	"raw":      {},
 	"payload":  {},
@@ -20,7 +20,7 @@ var sensitiveKeys = map[string]struct{}{
 	"apikey":   {},
 	"secret":   {},
 	"password": {},
-	// error strings and source identifiers can echo raw log content / PHI, so
+	// error strings and source identifiers can echo raw log content / PII, so
 	// their values are masked in structured output as well. "err" is the same
 	// class as "error"; both are masked so no call site can opt out by key name.
 	"error":  {},

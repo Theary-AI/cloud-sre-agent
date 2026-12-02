@@ -75,7 +75,7 @@ llm:
 
 Then `ollama serve` and `ollama pull llama3.1` before running.
 
-**Gemini via Vertex AI** (BAA-eligible default; needs a GCP project + ADC):
+**Gemini via Vertex AI** (needs a GCP project + ADC):
 
 ```yaml
 llm:

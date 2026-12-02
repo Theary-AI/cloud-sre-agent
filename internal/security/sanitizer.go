@@ -1,6 +1,6 @@
 // Package security provides a Sanitizer that redacts secrets and PII from
 // text before it crosses a trust boundary — in particular, before any log
-// content or prompt is sent to an LLM provider. This is a hard HIPAA gate:
+// content or prompt is sent to an LLM provider. This is a hard PII gate:
 // the sanitizer is deliberately conservative and prefers over-redaction to
 // leaking sensitive data. Callers should treat its output as the only text
 // safe to forward to a third party.
@@ -31,7 +31,7 @@ var defaultSensitiveFields = []string{
 	"cookie", "set-cookie",
 	"ssn",
 	"dob",
-	"mrn", // medical record number (PHI)
+	"mrn", // medical record number (sensitive id pattern)
 }
 
 // rule is a single named redaction pattern applied to free text.
@@ -128,7 +128,7 @@ func defaultRules() []rule {
 		// Private-key PEM blocks.
 		{name: "pem", re: regexp.MustCompile(`(?s)-----BEGIN [A-Z ]*PRIVATE KEY-----.*?-----END [A-Z ]*PRIVATE KEY-----`)},
 
-		// PHI identifiers in prose. These run before the SSN/credit-card numeric
+		// Sensitive identifiers in prose. These run before the SSN/credit-card numeric
 		// rules so a labeled identifier (e.g. "MRN# 12345") is redacted as a unit
 		// rather than partially consumed by a broader numeric rule.
 		// MRN / medical / member identifiers written inline: "mrn: 12345",
@@ -160,7 +160,7 @@ func defaultRules() []rule {
 		// Email addresses.
 		{name: "email", re: regexp.MustCompile(`\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b`)},
 		// ISO dates (YYYY-MM-DD) and slashed dates (M/D/YY or MM/DD/YYYY). Dates are
-		// treated as potential DOB/PHI and over-redacted per the HIPAA posture.
+		// treated as potential DOB/PII and over-redacted per the data-handling posture.
 		{name: "date_iso", re: regexp.MustCompile(`\b\d{4}-\d{2}-\d{2}\b`)},
 		{name: "date_slash", re: regexp.MustCompile(`\b\d{1,2}/\d{1,2}/\d{2,4}\b`)},
 		// US SSN (NNN-NN-NNNN, with - or space separators).

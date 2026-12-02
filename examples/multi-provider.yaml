@@ -1,18 +1,18 @@
 # Cloud SRE Agent — multi-provider chain with external fallbacks.
 #
 # Demonstrates the PRIMARY + ordered FALLBACKS router and the allow_external
-# HIPAA gate. Each generation tries the primary first; on failure the router
+# disclosure gate. Each generation tries the primary first; on failure the router
 # advances through the fallbacks in order.
 #
-#   primary   : gemini  (Vertex AI, HIPAA-covered)
+#   primary   : gemini  (Vertex AI)
 #   fallback 1: gemini  (Vertex AI, a larger model)
 #   fallback 2: openai  (EXTERNAL third party — gated)
 #   fallback 3: anthropic (EXTERNAL third party — gated)
 #
-# HIPAA gate: openai and anthropic are NOT covered by Google's BAA. Selecting
+# Disclosure gate: openai and anthropic are external vendors. Selecting
 # either (even as a fallback) is REFUSED at startup unless you explicitly opt in
 # with `allow_external: true` (set below) or the env var SRE_ALLOW_EXTERNAL_LLM=1.
-# Opting in PRESUMES you have a signed BAA with the vendor AND zero-data-retention
+# Opting in acknowledges disclosure to that vendor; prefer zero-data-retention
 # enabled — the code cannot verify ZDR, so that is on you.
 #
 # Requires (only when the external fallbacks are actually reached):

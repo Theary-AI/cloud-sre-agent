@@ -7,7 +7,7 @@ and processes incidents. This is why deployment uses
 `gcloud beta run worker-pools deploy`, not `gcloud run deploy`.
 
 See also: [ARCHITECTURE.md](ARCHITECTURE.md), [CONFIGURATION.md](CONFIGURATION.md),
-[HIPAA.md](HIPAA.md), and the [README](../README.md).
+[DATA_HANDLING.md](DATA_HANDLING.md), and the [README](../README.md).
 
 ## The log flow
 
@@ -107,10 +107,10 @@ source + Vertex AI + Cloud Trace export).
 mirrors the `gcloud_setup.sh` provisioning declaratively for teams that prefer
 IaC over the script.
 
-## HIPAA note
+## Data-handling note
 
-The deploy keeps the BAA-eligible Vertex AI backend (`aiplatform.user` on the
+The sample Vertex deploy path uses the Vertex AI backend (`aiplatform.user` on the
 agent SA) as the LLM. Raw Pub/Sub message payloads are never logged — only
 message IDs and counts. Any span attribute the agent records must be sanitized
 first (spans bypass the log redactor); the agent records none today. See
-[HIPAA.md](HIPAA.md).
+[DATA_HANDLING.md](DATA_HANDLING.md).
